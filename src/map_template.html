@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!--DOCTITLE--></title>
+<link rel="icon" href="data:,">
+<style>
+  /* Neutral palette, teal accent. Works offline: no external fonts, scripts or images. */
+  :root{
+    --deep:#0F4C55; --teal:#1B8996; --navy:#0B2B33;
+    --amber:#C77D1A; --rust:#B5551F; --gold:#C9A63C; --sky:#A9DCE3; --grey:#5A6166;
+    --ink:#1B2733; --ink2:#3F5162; --ink3:#6B7787; --line:#CFD9E2;
+    --full:#4E6B22; --fullbg:#ECF2E1;
+    --part:#8A6D0B; --partbg:#FAF3DC;
+    --none:var(--rust); --nonebg:#FBE9E3;
+    --unk:var(--grey); --unkbg:#EEF1F4;
+    --input:#EAF4FC;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#7f8b96;
+    font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);}
+  body{padding-top:34px;}
+  .page{width:1060px;min-height:770px;background:#fff;margin:22px auto;padding:15px 17px 11px;
+    box-shadow:0 6px 26px rgba(0,0,0,.32);display:flex;flex-direction:column;}
+
+  .banner{background:#FFF1D6;color:#7A4A00;border:1px solid #F0CF8F;font-size:9px;font-weight:700;
+    padding:4px 8px;border-radius:2px;margin-bottom:7px;}
+
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;
+       border-bottom:2.5px solid var(--teal);padding-bottom:7px;}
+  .h-l h1{margin:0;font-size:20px;letter-spacing:-.3px;font-weight:700;color:var(--deep);}
+  .h-l .sub{margin-top:2px;font-size:9.5px;color:var(--ink3);letter-spacing:.2px;}
+  .h-r{display:flex;gap:13px;font-size:8.5px;color:var(--ink2);text-align:right;}
+  .h-r .f{display:flex;flex-direction:column;gap:1px;}
+  .h-r label{font-size:7px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink3);}
+  .h-r input{width:100px;}
+
+  .scope{background:var(--navy);color:#fff;font-size:8.2px;padding:4px 8px;margin-top:6px;
+    border-radius:2px;line-height:1.3;display:flex;gap:6px;align-items:baseline;}
+  .scope b{letter-spacing:.7px;color:var(--sky);flex:none;}
+  .scope .tool{flex:1;background:#173E46;color:#fff;border-bottom:1px dotted #6f97a0;}
+  .scope .tool:empty:before{color:#9fb8bd;}
+  .purpose{font-size:8.5px;color:var(--ink2);margin:6px 0 7px;line-height:1.35;}
+  .purpose b{color:var(--deep);}
+
+  .matrix{flex:1;display:grid;grid-template-columns:112px repeat(4,1fr);gap:4px;}
+  .ch{background:var(--deep);color:#fff;font-size:8.2px;font-weight:700;letter-spacing:.3px;
+      padding:5px 6px;border-radius:2px;line-height:1.2;}
+  .ch small{display:block;font-weight:400;font-size:6.6px;letter-spacing:.1px;color:var(--sky);margin-top:2px;}
+  .ch.corner{background:var(--navy);}
+  .ch.ext{background:var(--amber);}
+  .ch.ext small{color:#FFEBCF;}
+
+  .rh{background:#EDF3F8;border:1px solid var(--line);border-left:3px solid var(--teal);
+      border-radius:2px;padding:5px 6px;display:flex;flex-direction:column;justify-content:center;}
+  .rh.gov{background:#FFF3D9;border-left-color:var(--gold);}
+  .rh .n{font-size:7px;color:var(--ink3);font-weight:700;letter-spacing:.5px;}
+  .rh .t{font-size:9px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--deep);}
+  .rh .q{font-size:6.5px;color:var(--ink3);line-height:1.25;margin-top:3px;}
+
+  .cell{border:1px solid var(--line);border-radius:2px;padding:4px 5px;display:flex;
+        flex-direction:column;gap:3px;background:#fff;}
+  .cell .sig{font-size:6.8px;line-height:1.3;color:var(--ink2);flex:1;}
+  .cell .row2{display:flex;gap:4px;align-items:flex-end;}
+  .tool{flex:1;min-width:0;font-size:6.9px;line-height:1.28;font-family:inherit;color:var(--navy);
+    border:0;border-bottom:1px dotted #9aa5b3;background:var(--input);padding:2px 3px;border-radius:1px;
+    min-height:12px;word-break:break-word;}
+  .tool:empty:before{content:attr(data-ph);color:#a9b6c2;font-style:italic;}
+  .tool.seeded{background:#DCEBF9;font-weight:600;}
+  .tool.cand{background:#F4F7FA;color:#5A6675;font-style:italic;}
+  .tool:focus{outline:0;border-bottom:1px solid var(--teal);background:#DCEBF9;}
+  select.st{font-size:6.6px;font-family:inherit;font-weight:700;border:1px solid var(--line);
+    border-radius:2px;padding:1px 2px;width:56px;background:var(--unkbg);color:var(--unk);}
+  select.st:focus{outline:0;}
+  select.st[data-v="Full"]{background:var(--fullbg);color:var(--full);border-color:#cfdcb6;}
+  select.st[data-v="Partial"]{background:var(--partbg);color:var(--part);border-color:#e9d8a3;}
+  select.st[data-v="None"]{background:var(--nonebg);color:var(--none);border-color:#eec4b6;}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;
+        margin-top:7px;padding-top:6px;border-top:1px solid var(--line);}
+  .legend{display:flex;gap:9px;font-size:7px;color:var(--ink2);flex-wrap:wrap;}
+  .legend span{display:flex;align-items:center;gap:3px;}
+  .sw{width:8px;height:8px;border-radius:1px;display:inline-block;}
+  .note{font-size:7px;color:var(--ink3);text-align:right;max-width:360px;line-height:1.3;}
+  .made{font-size:6.8px;color:var(--ink3);margin-top:5px;text-align:right;}
+
+  .p2 .lead{font-size:8px;color:var(--ink2);margin:7px 0 6px;line-height:1.35;}
+  table.reg{width:100%;border-collapse:collapse;table-layout:fixed;}
+  table.reg th{background:var(--deep);color:#fff;font-size:7px;letter-spacing:.3px;
+    padding:4px;text-align:left;font-weight:700;border:1px solid var(--deep);}
+  table.reg td{border:1px solid var(--line);padding:0;vertical-align:top;height:24px;}
+  table.reg td input,table.reg td select{width:100%;height:100%;border:0;background:transparent;
+    font-family:inherit;font-size:7.4px;color:var(--navy);padding:3px 4px;}
+  table.reg td input:focus,table.reg td select:focus{outline:0;background:var(--input);}
+  table.reg td input::placeholder{color:#b5bdc8;font-style:italic;}
+  table.reg tbody tr:nth-child(even) td{background:#F7FAFD;}
+  table.reg tbody.seedrows td{font-size:7px;color:var(--navy);padding:3px 4px;line-height:1.25;
+    vertical-align:top;background:#F2F8FD;}
+  .gapbox{margin-top:6px;border:1px solid var(--line);border-left:3px solid var(--teal);
+    border-radius:2px;padding:6px 8px;}
+  .gapbox.dec{border-left-color:var(--amber);}
+  .gapbox h3{margin:0 0 4px;font-size:8.5px;letter-spacing:.3px;color:var(--deep);}
+  .gaplines{display:grid;grid-template-columns:1fr;gap:2px;}
+  .gapline{display:flex;align-items:center;gap:5px;font-size:7.4px;color:var(--ink2);margin-bottom:2px;}
+  .gapline .k{width:18px;flex:none;color:var(--ink3);}
+  .gapline input{flex:1;border:0;border-bottom:1px dotted #9aa5b3;font-family:inherit;
+    font-size:7.4px;padding:2px 3px;background:var(--input);color:var(--navy);}
+  .gapline input.tag{flex:none;width:118px;}
+  .gapline input.own{flex:none;width:96px;}
+  .gapline input:focus{outline:0;border-bottom:1px solid var(--teal);}
+
+  .bar{position:fixed;top:0;left:0;right:0;background:var(--navy);color:#fff;padding:6px 14px;
+       display:flex;gap:8px;align-items:center;font-size:11px;z-index:99;}
+  .bar .sp{flex:1;}
+  .bar .hint{opacity:.7;}
+  .bar button{font:inherit;font-size:10.5px;background:var(--teal);color:#fff;border:1px solid #39a7b3;
+    padding:3px 10px;border-radius:3px;cursor:pointer;}
+  .bar button:hover{background:#178090;}
+
+  @media print{
+    html,body{background:#fff;padding:0;}
+    .bar{display:none;}
+    table.reg select{-webkit-appearance:none;appearance:none;}
+    .page{width:auto;min-height:0;height:auto;max-height:7.8in;margin:0;padding:0;box-shadow:none;
+          page-break-after:always;page-break-inside:avoid;}
+    .page:last-child{page-break-after:auto;}
+    select.st{-webkit-appearance:none;appearance:none;text-align:center;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  @page{size:Letter landscape;margin:.3in;}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b><!--BARTITLE--></b>
+  <span class="hint">Name the tool that gives visibility in each cell. Entries save in this browser only.</span>
+  <span class="sp"></span>
+  <button type="button" onclick="window.print()">Print / save as PDF</button>
+  <button type="button" onclick="expo()">Export JSON</button>
+  <button type="button" onclick="document.getElementById('imp').click()">Import JSON</button>
+  <button type="button" onclick="if(confirm('Clear all entries?')){localStorage.removeItem(KEY);location.reload();}">Clear</button>
+  <input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)">
+</div>
+
+<div class="page">
+<!--BANNER-->
+  <div class="hdr">
+    <div class="h-l">
+      <h1>AI Visibility Map</h1>
+      <div class="sub"><!--SUB--></div>
+    </div>
+    <div class="h-r">
+      <div class="f"><label>Prepared by</label><input class="tool" data-k="hdr-by" placeholder="name"></div>
+      <div class="f"><label>Date</label><input class="tool" data-k="hdr-date" placeholder="YYYY-MM-DD"></div>
+      <div class="f"><label>Version</label><input class="tool" data-k="hdr-ver" value="<!--VERSION-->" placeholder="v0.1"></div>
+    </div>
+  </div>
+
+  <div class="scope"><b>SCOPE</b> <!--SCOPE--></div>
+
+  <div class="purpose">
+    <b>How to use:</b> <!--HOWTO--> <!--AXIS-->
+  </div>
+
+  <div class="matrix">
+    <div class="ch corner">AI asset class<small>what you are looking for</small></div>
+<!--HEADS-->
+
+<!--BLOCKS-->
+  </div>
+
+  <div class="foot">
+    <div class="legend">
+      <b style="font-size:7px;letter-spacing:.5px;color:var(--ink3)">Coverage:</b>
+<!--LEGEND-->
+    </div>
+    <div class="note"><span style="color:var(--navy)"><!--TOOLRULE--></span><br><!--MEANS--></div>
+  </div>
+  <div class="made"><!--FOOTER--></div>
+</div>
+
+<div class="page p2">
+<!--BANNER-->
+  <div class="hdr">
+    <div class="h-l">
+      <h1>Visibility tool register</h1>
+      <div class="sub">One row per tool that gives you AI visibility today. It feeds the map on page 1.</div>
+    </div>
+    <div class="h-r">
+      <div class="f"><label>Owner</label><input class="tool" data-k="p2-owner" placeholder="name"></div>
+      <div class="f"><label>Reviewed</label><input class="tool" data-k="p2-date" placeholder="YYYY-MM-DD"></div>
+    </div>
+  </div>
+
+  <p class="lead">Record each tool once. <b>Map rows</b> = the page 1 rows it covers (for example 01, 02, 05 or GOV).
+  <b>Depth</b> says whether it only sees the asset, sees the behaviour, or can stop it. <!--SIEMRULE--></p>
+
+  <table class="reg">
+    <colgroup>
+      <col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:12%">
+      <col style="width:10%"><col style="width:8%"><col style="width:7%"><col style="width:20%"><col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Tool / product</th><th>Vendor</th><th>Type of signal</th><th>Environment</th>
+        <th>Map rows covered</th><th>Depth</th><th>Logs to SIEM</th><th>Known blind spot / gap</th><th>Owner</th>
+      </tr>
+    </thead>
+    <tbody class="seedrows">
+<!--REGISTER-->
+    </tbody>
+    <tbody id="regbody"></tbody>
+  </table>
+
+  <div class="gapbox">
+    <h3>Top blind spots to close: every empty or None cell on page 1</h3>
+    <div class="gaplines">
+<!--GAPS-->
+    </div>
+  </div>
+
+  <div class="gapbox dec">
+    <h3>Decisions requested</h3>
+<!--DECISIONS-->
+  </div>
+  <div class="made"><!--FOOTER--></div>
+</div>
+
+<script>
+const KEY='<!--KEY-->';
+const STATES=<!--STATES-->;
+const REG_ROWS=<!--REGROWS-->;
+const tb=document.getElementById('regbody');
+for(let r=1;r<=REG_ROWS;r++){
+  const tr=document.createElement('tr');
+  [['tool','name'],['vendor',''],['signal','agent / log / network / API'],['where',''],
+   ['cells','e.g. 01, 02'],['depth','DEPTH'],['siem','SIEM'],['gap',''],['owner','']
+  ].forEach(([c,ph])=>{
+    const td=document.createElement('td');
+    if(ph==='DEPTH'){
+      td.innerHTML='<select data-k="r'+r+'-'+c+'"><option></option><option>Discover</option><option>Detect</option><option>Control</option></select>';
+    }else if(ph==='SIEM'){
+      td.innerHTML='<select data-k="r'+r+'-'+c+'"><option></option><option>Yes</option><option>Partial</option><option>No</option></select>';
+    }else{
+      td.innerHTML='<input data-k="r'+r+'-'+c+'" placeholder="'+ph+'">';
+    }
+    tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+}
+// Coverage selects start on their built-in value; saved entries then override it.
+document.querySelectorAll('select.st').forEach(s=>{
+  s.innerHTML=STATES.map(v=>'<option'+(v===s.dataset.init?' selected':'')+'>'+v+'</option>').join('');
+  s.addEventListener('change',()=>{s.dataset.v=s.value;save();});
+});
+function fields(){return document.querySelectorAll('[data-k]');}
+function gv(f){return f.isContentEditable?f.textContent.trim():f.value;}
+function sv(f,v){if(f.isContentEditable){f.textContent=v;}else{f.value=v;}}
+function save(){const d={};fields().forEach(f=>{const v=gv(f);if(v)d[f.dataset.k]=v;});
+  try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function load(d){fields().forEach(f=>{if(d[f.dataset.k]!==undefined)sv(f,d[f.dataset.k]);});
+  document.querySelectorAll('select.st').forEach(s=>{s.dataset.v=s.value;});}
+try{load(JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){load({});}
+document.addEventListener('input',save);
+function expo(){const d={};fields().forEach(f=>{const v=gv(f);if(v)d[f.dataset.k]=v;});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+  a.download='ai-visibility-map.json';a.click();}
+function impo(el){const fr=new FileReader();
+  fr.onload=()=>{try{load(JSON.parse(fr.result));save();}catch(e){alert('Could not read that file.');}};
+  fr.readAsText(el.files[0]);}
+</script>
+</body>
+</html>

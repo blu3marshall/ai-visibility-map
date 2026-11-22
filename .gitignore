@@ -1,0 +1,50 @@
+# Credentials: none are needed, but none should ever be committed
+creds.json
+credentials.json
+*.pem
+*.key
+.env
+.env.*
+!*.example
+
+# Local data and archives
+data/
+var/
+out/
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.zip
+*.bundle
+
+# Excel's lock file while a workbook is open
+~$*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Build and test output
+build/
+dist/
+.coverage
+htmlcov/
+node_modules/
+
+# Notes that describe a real environment
+WORKLOG.md
+HANDOFF.md
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+._*
+Icon

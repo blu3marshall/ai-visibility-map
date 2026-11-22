@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Visibility Map: blank template</title>
+<link rel="icon" href="data:,">
+<style>
+  /* Neutral palette, teal accent. Works offline: no external fonts, scripts or images. */
+  :root{
+    --deep:#0F4C55; --teal:#1B8996; --navy:#0B2B33;
+    --amber:#C77D1A; --rust:#B5551F; --gold:#C9A63C; --sky:#A9DCE3; --grey:#5A6166;
+    --ink:#1B2733; --ink2:#3F5162; --ink3:#6B7787; --line:#CFD9E2;
+    --full:#4E6B22; --fullbg:#ECF2E1;
+    --part:#8A6D0B; --partbg:#FAF3DC;
+    --none:var(--rust); --nonebg:#FBE9E3;
+    --unk:var(--grey); --unkbg:#EEF1F4;
+    --input:#EAF4FC;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#7f8b96;
+    font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);}
+  body{padding-top:34px;}
+  .page{width:1060px;min-height:770px;background:#fff;margin:22px auto;padding:15px 17px 11px;
+    box-shadow:0 6px 26px rgba(0,0,0,.32);display:flex;flex-direction:column;}
+
+  .banner{background:#FFF1D6;color:#7A4A00;border:1px solid #F0CF8F;font-size:9px;font-weight:700;
+    padding:4px 8px;border-radius:2px;margin-bottom:7px;}
+
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;
+       border-bottom:2.5px solid var(--teal);padding-bottom:7px;}
+  .h-l h1{margin:0;font-size:20px;letter-spacing:-.3px;font-weight:700;color:var(--deep);}
+  .h-l .sub{margin-top:2px;font-size:9.5px;color:var(--ink3);letter-spacing:.2px;}
+  .h-r{display:flex;gap:13px;font-size:8.5px;color:var(--ink2);text-align:right;}
+  .h-r .f{display:flex;flex-direction:column;gap:1px;}
+  .h-r label{font-size:7px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink3);}
+  .h-r input{width:100px;}
+
+  .scope{background:var(--navy);color:#fff;font-size:8.2px;padding:4px 8px;margin-top:6px;
+    border-radius:2px;line-height:1.3;display:flex;gap:6px;align-items:baseline;}
+  .scope b{letter-spacing:.7px;color:var(--sky);flex:none;}
+  .scope .tool{flex:1;background:#173E46;color:#fff;border-bottom:1px dotted #6f97a0;}
+  .scope .tool:empty:before{color:#9fb8bd;}
+  .purpose{font-size:8.5px;color:var(--ink2);margin:6px 0 7px;line-height:1.35;}
+  .purpose b{color:var(--deep);}
+
+  .matrix{flex:1;display:grid;grid-template-columns:112px repeat(4,1fr);gap:4px;}
+  .ch{background:var(--deep);color:#fff;font-size:8.2px;font-weight:700;letter-spacing:.3px;
+      padding:5px 6px;border-radius:2px;line-height:1.2;}
+  .ch small{display:block;font-weight:400;font-size:6.6px;letter-spacing:.1px;color:var(--sky);margin-top:2px;}
+  .ch.corner{background:var(--navy);}
+  .ch.ext{background:var(--amber);}
+  .ch.ext small{color:#FFEBCF;}
+
+  .rh{background:#EDF3F8;border:1px solid var(--line);border-left:3px solid var(--teal);
+      border-radius:2px;padding:5px 6px;display:flex;flex-direction:column;justify-content:center;}
+  .rh.gov{background:#FFF3D9;border-left-color:var(--gold);}
+  .rh .n{font-size:7px;color:var(--ink3);font-weight:700;letter-spacing:.5px;}
+  .rh .t{font-size:9px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--deep);}
+  .rh .q{font-size:6.5px;color:var(--ink3);line-height:1.25;margin-top:3px;}
+
+  .cell{border:1px solid var(--line);border-radius:2px;padding:4px 5px;display:flex;
+        flex-direction:column;gap:3px;background:#fff;}
+  .cell .sig{font-size:6.8px;line-height:1.3;color:var(--ink2);flex:1;}
+  .cell .row2{display:flex;gap:4px;align-items:flex-end;}
+  .tool{flex:1;min-width:0;font-size:6.9px;line-height:1.28;font-family:inherit;color:var(--navy);
+    border:0;border-bottom:1px dotted #9aa5b3;background:var(--input);padding:2px 3px;border-radius:1px;
+    min-height:12px;word-break:break-word;}
+  .tool:empty:before{content:attr(data-ph);color:#a9b6c2;font-style:italic;}
+  .tool.seeded{background:#DCEBF9;font-weight:600;}
+  .tool.cand{background:#F4F7FA;color:#5A6675;font-style:italic;}
+  .tool:focus{outline:0;border-bottom:1px solid var(--teal);background:#DCEBF9;}
+  select.st{font-size:6.6px;font-family:inherit;font-weight:700;border:1px solid var(--line);
+    border-radius:2px;padding:1px 2px;width:56px;background:var(--unkbg);color:var(--unk);}
+  select.st:focus{outline:0;}
+  select.st[data-v="Full"]{background:var(--fullbg);color:var(--full);border-color:#cfdcb6;}
+  select.st[data-v="Partial"]{background:var(--partbg);color:var(--part);border-color:#e9d8a3;}
+  select.st[data-v="None"]{background:var(--nonebg);color:var(--none);border-color:#eec4b6;}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;
+        margin-top:7px;padding-top:6px;border-top:1px solid var(--line);}
+  .legend{display:flex;gap:9px;font-size:7px;color:var(--ink2);flex-wrap:wrap;}
+  .legend span{display:flex;align-items:center;gap:3px;}
+  .sw{width:8px;height:8px;border-radius:1px;display:inline-block;}
+  .note{font-size:7px;color:var(--ink3);text-align:right;max-width:360px;line-height:1.3;}
+  .made{font-size:6.8px;color:var(--ink3);margin-top:5px;text-align:right;}
+
+  .p2 .lead{font-size:8px;color:var(--ink2);margin:7px 0 6px;line-height:1.35;}
+  table.reg{width:100%;border-collapse:collapse;table-layout:fixed;}
+  table.reg th{background:var(--deep);color:#fff;font-size:7px;letter-spacing:.3px;
+    padding:4px;text-align:left;font-weight:700;border:1px solid var(--deep);}
+  table.reg td{border:1px solid var(--line);padding:0;vertical-align:top;height:24px;}
+  table.reg td input,table.reg td select{width:100%;height:100%;border:0;background:transparent;
+    font-family:inherit;font-size:7.4px;color:var(--navy);padding:3px 4px;}
+  table.reg td input:focus,table.reg td select:focus{outline:0;background:var(--input);}
+  table.reg td input::placeholder{color:#b5bdc8;font-style:italic;}
+  table.reg tbody tr:nth-child(even) td{background:#F7FAFD;}
+  table.reg tbody.seedrows td{font-size:7px;color:var(--navy);padding:3px 4px;line-height:1.25;
+    vertical-align:top;background:#F2F8FD;}
+  .gapbox{margin-top:6px;border:1px solid var(--line);border-left:3px solid var(--teal);
+    border-radius:2px;padding:6px 8px;}
+  .gapbox.dec{border-left-color:var(--amber);}
+  .gapbox h3{margin:0 0 4px;font-size:8.5px;letter-spacing:.3px;color:var(--deep);}
+  .gaplines{display:grid;grid-template-columns:1fr;gap:2px;}
+  .gapline{display:flex;align-items:center;gap:5px;font-size:7.4px;color:var(--ink2);margin-bottom:2px;}
+  .gapline .k{width:18px;flex:none;color:var(--ink3);}
+  .gapline input{flex:1;border:0;border-bottom:1px dotted #9aa5b3;font-family:inherit;
+    font-size:7.4px;padding:2px 3px;background:var(--input);color:var(--navy);}
+  .gapline input.tag{flex:none;width:118px;}
+  .gapline input.own{flex:none;width:96px;}
+  .gapline input:focus{outline:0;border-bottom:1px solid var(--teal);}
+
+  .bar{position:fixed;top:0;left:0;right:0;background:var(--navy);color:#fff;padding:6px 14px;
+       display:flex;gap:8px;align-items:center;font-size:11px;z-index:99;}
+  .bar .sp{flex:1;}
+  .bar .hint{opacity:.7;}
+  .bar button{font:inherit;font-size:10.5px;background:var(--teal);color:#fff;border:1px solid #39a7b3;
+    padding:3px 10px;border-radius:3px;cursor:pointer;}
+  .bar button:hover{background:#178090;}
+
+  @media print{
+    html,body{background:#fff;padding:0;}
+    .bar{display:none;}
+    table.reg select{-webkit-appearance:none;appearance:none;}
+    .page{width:auto;min-height:0;height:auto;max-height:7.8in;margin:0;padding:0;box-shadow:none;
+          page-break-after:always;page-break-inside:avoid;}
+    .page:last-child{page-break-after:auto;}
+    select.st{-webkit-appearance:none;appearance:none;text-align:center;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  @page{size:Letter landscape;margin:.3in;}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>AI Visibility Map: blank template</b>
+  <span class="hint">Name the tool that gives visibility in each cell. Entries save in this browser only.</span>
+  <span class="sp"></span>
+  <button type="button" onclick="window.print()">Print / save as PDF</button>
+  <button type="button" onclick="expo()">Export JSON</button>
+  <button type="button" onclick="document.getElementById('imp').click()">Import JSON</button>
+  <button type="button" onclick="if(confirm('Clear all entries?')){localStorage.removeItem(KEY);location.reload();}">Clear</button>
+  <input type="file" id="imp" accept=".json" style="display:none" onchange="impo(this)">
+</div>
+
+<div class="page">
+
+  <div class="hdr">
+    <div class="h-l">
+      <h1>AI Visibility Map</h1>
+      <div class="sub">Your organisation | What AI is running in your environment, and which tool can actually see it</div>
+    </div>
+    <div class="h-r">
+      <div class="f"><label>Prepared by</label><input class="tool" data-k="hdr-by" placeholder="name"></div>
+      <div class="f"><label>Date</label><input class="tool" data-k="hdr-date" placeholder="YYYY-MM-DD"></div>
+      <div class="f"><label>Version</label><input class="tool" data-k="hdr-ver" value="v0.1" placeholder="v0.1"></div>
+    </div>
+  </div>
+
+  <div class="scope"><b>SCOPE</b> <span class="tool" data-k="scope" contenteditable="true" data-ph="Describe your estate: approved AI services, number of endpoints and servers, cloud footprint, tenants, and any OT or industrial segments."></span></div>
+
+  <div class="purpose">
+    <b>How to use:</b> Each cell asks one question: which tool tells you this AI asset exists here, and what it is doing? Name the tool, then set coverage. Empty or None cells are your blind spots. Sanctioned versus shadow is the column axis: SaaS - Internal is the AI you license and approved, SaaS - External / Shadow is everything reached over the network. The governance band at the foot asks whether any of it is approved, audited and enforceable.
+  </div>
+
+  <div class="matrix">
+    <div class="ch corner">AI asset class<small>what you are looking for</small></div>
+    <div class="ch">On-premises<small>Workstations and servers, including OT or industrial segments: managed and unmanaged endpoints, VDI, on-prem VMs, containers, engineering workstations, DMZ</small></div>
+    <div class="ch">Cloud platforms<small>Azure, AWS, Google Cloud: IaaS, PaaS and managed AI services</small></div>
+    <div class="ch">SaaS - Internal (in-tenant)<small>AI inside apps you license, for example Microsoft 365 Copilot and in-tenant agents. Your sanctioned AI SaaS usually lives here</small></div>
+    <div class="ch ext">SaaS - External / Shadow (egress)<small>Third-party AI reached over the network. Unsanctioned unless your policy approves it</small></div>
+
+    <div class="rh"><div class="n">01</div><div class="t">Models and model endpoints</div>
+      <div class="q">Which models run or are called, by whom, and with what data?</div></div>
+    <div class="cell"><div class="sig">Workstations: local runtimes (Ollama, LM Studio, llama.cpp), model weight files on disk, listeners on :11434 / :1234, sustained GPU use. Engineering workstations on OT or industrial segments are a common blind spot. Servers: self-hosted inference (vLLM, Triton, TGI), model registries, GPU nodes, internal model API endpoints, including dev servers calling AI APIs.</div>
+      <div class="row2"><div class="tool" data-k="c11" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s11" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Managed model deployments (Azure OpenAI, AWS Bedrock, Vertex AI), including AI services stood up in unsanctioned subscriptions or accounts; model catalogue use; endpoint keys; quota and spend as a discovery signal.</div>
+      <div class="row2"><div class="tool" data-k="c12" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s12" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Models embedded in the SaaS you license (the copilot&#x27;s grounding model, vendor sub-processor models); model version, hosting region, tenant data boundary.</div>
+      <div class="row2"><div class="tool" data-k="c13" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s13" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Outbound calls to model APIs (api.openai.com, api.anthropic.com, generativelanguage.googleapis.com); API keys held or funded outside central management.</div>
+      <div class="row2"><div class="tool" data-k="c14" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s14" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+
+    <div class="rh"><div class="n">02</div><div class="t">Agents and copilots</div>
+      <div class="q">What acts on its own, under whose identity, with what permissions?</div></div>
+    <div class="cell"><div class="sig">Workstations: desktop and coding agents (CLI / IDE), browser-driving agents, scheduled agent jobs (cron, Task Scheduler). Servers: agent runtimes and orchestrators (LangGraph, n8n, AutoGen), daemons and containers, service accounts running agent workloads.</div>
+      <div class="row2"><div class="tool" data-k="c21" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s21" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Cloud agent services (Azure AI Foundry, Bedrock Agents, Vertex AI Agent Builder); agent non-human and workload identities; roles assumed and actions written to cloud audit logs.</div>
+      <div class="row2"><div class="tool" data-k="c22" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s22" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Copilots and agent builders in your suite (for example Microsoft 365 Copilot and Copilot Studio), including maker-built agents and flows published by end users; who published each one, and what knowledge and connectors it holds.</div>
+      <div class="row2"><div class="tool" data-k="c23" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s23" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Third-party agent platforms reached over the web; browser agents acting on corporate sessions; OAuth grants letting an external agent act inside your tenant.</div>
+      <div class="row2"><div class="tool" data-k="c24" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s24" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+
+    <div class="rh"><div class="n">03</div><div class="t">MCP servers and tool connectors</div>
+      <div class="q">What can an AI reach into, and who approved that connection?</div></div>
+    <div class="cell"><div class="sig">Workstations: local stdio MCP processes, .mcp.json and client config files, MCP containers, IDE extensions that add connectors. Servers: self-hosted remote MCP endpoints (HTTP / SSE), container images, exposed ports, credentials stored in server-side MCP config.</div>
+      <div class="row2"><div class="tool" data-k="c31" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s31" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Hosted MCP services; API gateway routes in front of MCP; secrets issued to MCP clients; consented enterprise applications.</div>
+      <div class="row2"><div class="tool" data-k="c32" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s32" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Vendor-supplied MCP connectors inside licensed SaaS; platform connectors (for example Graph or Power Platform) exposed to copilots; scope grants that widen what an agent can read.</div>
+      <div class="row2"><div class="tool" data-k="c33" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s33" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Desktop and IDE clients connecting to remote MCP endpoints on the internet; egress to MCP / SSE endpoints; tokens issued to external MCP servers.</div>
+      <div class="row2"><div class="tool" data-k="c34" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s34" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+
+    <div class="rh"><div class="n">04</div><div class="t">AI pipelines and data flows</div>
+      <div class="q">Where does your data go to be embedded, trained on, or retrieved?</div></div>
+    <div class="cell"><div class="sig">Workstations: notebooks, local RAG indexes, local vector stores, bulk data pulled down for embedding. Servers: ETL into vector databases, fine-tune jobs, feature stores. Exports from OT or industrial data stores staged for analytics are often the highest-value data at risk.</div>
+      <div class="row2"><div class="tool" data-k="c41" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s41" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">ML pipelines (Azure ML, SageMaker, Vertex AI); managed vector stores; training data in object storage; cross-region data movement.</div>
+      <div class="row2"><div class="tool" data-k="c42" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s42" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Copilot and vendor RAG indexing your documents, mail and ticket data; semantic index scope; retention and data-residency terms.</div>
+      <div class="row2"><div class="tool" data-k="c43" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s43" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Corporate data pasted or uploaded to external AI sites; file uploads to AI services; whether prompts and documents are used for vendor model training.</div>
+      <div class="row2"><div class="tool" data-k="c44" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s44" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+
+    <div class="rh"><div class="n">05</div><div class="t">AI tooling, runtimes and supply chain</div>
+      <div class="q">What AI code and dependencies are installed, and can you trust them?</div></div>
+    <div class="cell"><div class="sig">Workstations: pip / npm AI packages, IDE and browser AI extensions, desktop AI apps installed outside the software catalogue, CUDA and driver stack. Servers: container base images carrying AI libraries, SBOM coverage, CVEs in AI / ML dependencies, hard-coded API keys, models pulled from public hubs.</div>
+      <div class="row2"><div class="tool" data-k="c51" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s51" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Managed notebook images; marketplace images; IaC (Terraform, Bicep, CloudFormation) declaring AI services; CI/CD steps calling models.</div>
+      <div class="row2"><div class="tool" data-k="c52" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s52" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">AI features silently enabled inside licensed SaaS; vendor change notices that turn AI on by default; sub-processor list and contractual AI terms.</div>
+      <div class="row2"><div class="tool" data-k="c53" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s53" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Unvetted AI plugins and marketplace installs; model and package pulls from public hubs; extensions and desktop apps that call external AI at runtime.</div>
+      <div class="row2"><div class="tool" data-k="c54" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s54" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+
+    <div class="rh gov"><div class="n">GOV</div><div class="t">Governance and assurance</div>
+      <div class="q">For whatever runs here: is it approved, is it audited, and can you enforce policy?</div></div>
+    <div class="cell"><div class="sig">Workstations: approved-software catalogue for AI tools, SSO session activity, version and patch state of approved AI clients. Servers: server-side integrations and webhooks to approved AI services, service principals used by automation, key custody.</div>
+      <div class="row2"><div class="tool" data-k="c61" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s61" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Subscription or account policy and entitlements; private endpoints; enterprise policy and content-filter configuration.</div>
+      <div class="row2"><div class="tool" data-k="c62" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s62" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Approved-app register; copilot and agent audit logs shipped to the SIEM; DLP and sensitivity-label enforcement on AI surfaces; licence and seat inventory.</div>
+      <div class="row2"><div class="tool" data-k="c63" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s63" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+    <div class="cell"><div class="sig">Unless your policy approves it, nothing here is sanctioned, so can you detect and enforce? Tenant restrictions and SSO enforcement; free-tier signups with corporate email; personal AI accounts on corporate devices.</div>
+      <div class="row2"><div class="tool" data-k="c64" contenteditable="true" data-ph="visibility tool"></div><select class="st" data-k="s64" data-v="Unknown" data-init="Unknown" aria-label="Coverage"></select></div></div>
+  </div>
+
+  <div class="foot">
+    <div class="legend">
+      <b style="font-size:7px;letter-spacing:.5px;color:var(--ink3)">Coverage:</b>
+      <span><i class="sw" style="background:var(--full)"></i> <b>Full</b>: discovered, monitored, and the logs land in the siem</span>
+      <span><i class="sw" style="background:var(--part)"></i> <b>Partial</b>: some assets or some signal only</span>
+      <span><i class="sw" style="background:var(--none)"></i> <b>None</b>: confirmed blind spot</span>
+      <span><i class="sw" style="background:var(--unk)"></i> <b>Unknown</b>: not assessed yet, or the tool is unverified</span>
+    </div>
+    <div class="note"><span style="color:var(--navy)">Every cell scored Full, Partial or None must name the tool that provides it. A score with no tool is not coverage. Start the tool name with &quot;?&quot; when the tool is deployed and could cover the cell but nobody has confirmed it. Leave those cells Unknown until someone checks.</span><br>Coverage means you can discover the asset, see what it does, and keep the evidence. A tool that only blocks, with no inventory or logging, is Partial.</div>
+  </div>
+  <div class="made">Blue Marshall, bluemarshall.dev | framework v0.1.0</div>
+</div>
+
+<div class="page p2">
+
+  <div class="hdr">
+    <div class="h-l">
+      <h1>Visibility tool register</h1>
+      <div class="sub">One row per tool that gives you AI visibility today. It feeds the map on page 1.</div>
+    </div>
+    <div class="h-r">
+      <div class="f"><label>Owner</label><input class="tool" data-k="p2-owner" placeholder="name"></div>
+      <div class="f"><label>Reviewed</label><input class="tool" data-k="p2-date" placeholder="YYYY-MM-DD"></div>
+    </div>
+  </div>
+
+  <p class="lead">Record each tool once. <b>Map rows</b> = the page 1 rows it covers (for example 01, 02, 05 or GOV).
+  <b>Depth</b> says whether it only sees the asset, sees the behaviour, or can stop it. If a tool&#x27;s logs do not reach the SIEM, its coverage is Partial no matter how good the tool is.</p>
+
+  <table class="reg">
+    <colgroup>
+      <col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:12%">
+      <col style="width:10%"><col style="width:8%"><col style="width:7%"><col style="width:20%"><col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Tool / product</th><th>Vendor</th><th>Type of signal</th><th>Environment</th>
+        <th>Map rows covered</th><th>Depth</th><th>Logs to SIEM</th><th>Known blind spot / gap</th><th>Owner</th>
+      </tr>
+    </thead>
+    <tbody class="seedrows">
+
+    </tbody>
+    <tbody id="regbody"></tbody>
+  </table>
+
+  <div class="gapbox">
+    <h3>Top blind spots to close: every empty or None cell on page 1</h3>
+    <div class="gaplines">
+      <div class="gapline"><span class="k">1.</span><input class="tool" data-k="g1" placeholder="blind spot" aria-label="Blind spot 1"><input class="tool tag" data-k="g1t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g1o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">2.</span><input class="tool" data-k="g2" placeholder="blind spot" aria-label="Blind spot 2"><input class="tool tag" data-k="g2t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g2o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">3.</span><input class="tool" data-k="g3" placeholder="blind spot" aria-label="Blind spot 3"><input class="tool tag" data-k="g3t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g3o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">4.</span><input class="tool" data-k="g4" placeholder="blind spot" aria-label="Blind spot 4"><input class="tool tag" data-k="g4t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g4o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">5.</span><input class="tool" data-k="g5" placeholder="blind spot" aria-label="Blind spot 5"><input class="tool tag" data-k="g5t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g5o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">6.</span><input class="tool" data-k="g6" placeholder="blind spot" aria-label="Blind spot 6"><input class="tool tag" data-k="g6t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g6o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">7.</span><input class="tool" data-k="g7" placeholder="blind spot" aria-label="Blind spot 7"><input class="tool tag" data-k="g7t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g7o" placeholder="owner" aria-label="Owner"></div>
+      <div class="gapline"><span class="k">8.</span><input class="tool" data-k="g8" placeholder="blind spot" aria-label="Blind spot 8"><input class="tool tag" data-k="g8t" placeholder="row / environment" aria-label="Row and environment"><input class="tool own" data-k="g8o" placeholder="owner" aria-label="Owner"></div>
+    </div>
+  </div>
+
+  <div class="gapbox dec">
+    <h3>Decisions requested</h3>
+    <div class="gapline"><span class="k">1.</span><input class="tool" data-k="d1" value="" placeholder="decision" aria-label="Decision 1"><input class="tool own" data-k="d1o" placeholder="owner" aria-label="Owner"></div>
+    <div class="gapline"><span class="k">2.</span><input class="tool" data-k="d2" value="" placeholder="decision" aria-label="Decision 2"><input class="tool own" data-k="d2o" placeholder="owner" aria-label="Owner"></div>
+    <div class="gapline"><span class="k">3.</span><input class="tool" data-k="d3" value="" placeholder="decision" aria-label="Decision 3"><input class="tool own" data-k="d3o" placeholder="owner" aria-label="Owner"></div>
+    <div class="gapline"><span class="k">4.</span><input class="tool" data-k="d4" value="" placeholder="decision" aria-label="Decision 4"><input class="tool own" data-k="d4o" placeholder="owner" aria-label="Owner"></div>
+    <div class="gapline"><span class="k">5.</span><input class="tool" data-k="d5" value="" placeholder="decision" aria-label="Decision 5"><input class="tool own" data-k="d5o" placeholder="owner" aria-label="Owner"></div>
+  </div>
+  <div class="made">Blue Marshall, bluemarshall.dev | framework v0.1.0</div>
+</div>
+
+<script>
+const KEY='ai-visibility-map-template-v1';
+const STATES=["Full", "Partial", "None", "Unknown"];
+const REG_ROWS=10;
+const tb=document.getElementById('regbody');
+for(let r=1;r<=REG_ROWS;r++){
+  const tr=document.createElement('tr');
+  [['tool','name'],['vendor',''],['signal','agent / log / network / API'],['where',''],
+   ['cells','e.g. 01, 02'],['depth','DEPTH'],['siem','SIEM'],['gap',''],['owner','']
+  ].forEach(([c,ph])=>{
+    const td=document.createElement('td');
+    if(ph==='DEPTH'){
+      td.innerHTML='<select data-k="r'+r+'-'+c+'"><option></option><option>Discover</option><option>Detect</option><option>Control</option></select>';
+    }else if(ph==='SIEM'){
+      td.innerHTML='<select data-k="r'+r+'-'+c+'"><option></option><option>Yes</option><option>Partial</option><option>No</option></select>';
+    }else{
+      td.innerHTML='<input data-k="r'+r+'-'+c+'" placeholder="'+ph+'">';
+    }
+    tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+}
+// Coverage selects start on their built-in value; saved entries then override it.
+document.querySelectorAll('select.st').forEach(s=>{
+  s.innerHTML=STATES.map(v=>'<option'+(v===s.dataset.init?' selected':'')+'>'+v+'</option>').join('');
+  s.addEventListener('change',()=>{s.dataset.v=s.value;save();});
+});
+function fields(){return document.querySelectorAll('[data-k]');}
+function gv(f){return f.isContentEditable?f.textContent.trim():f.value;}
+function sv(f,v){if(f.isContentEditable){f.textContent=v;}else{f.value=v;}}
+function save(){const d={};fields().forEach(f=>{const v=gv(f);if(v)d[f.dataset.k]=v;});
+  try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function load(d){fields().forEach(f=>{if(d[f.dataset.k]!==undefined)sv(f,d[f.dataset.k]);});
+  document.querySelectorAll('select.st').forEach(s=>{s.dataset.v=s.value;});}
+try{load(JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){load({});}
+document.addEventListener('input',save);
+function expo(){const d={};fields().forEach(f=>{const v=gv(f);if(v)d[f.dataset.k]=v;});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+  a.download='ai-visibility-map.json';a.click();}
+function impo(el){const fr=new FileReader();
+  fr.onload=()=>{try{load(JSON.parse(fr.result));save();}catch(e){alert('Could not read that file.');}};
+  fr.readAsText(el.files[0]);}
+</script>
+</body>
+</html>
